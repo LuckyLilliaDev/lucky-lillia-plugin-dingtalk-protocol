@@ -1,0 +1,68 @@
+{
+  "name": "@luckylillia-dev/plugin-dingtalk-protocol",
+  "version": "0.1.0",
+  "description": "钉钉 Stream 模式协议：用 Client ID 和 Client Secret 接入钉钉企业内部机器人，无需公网 IP",
+  "author": "LuckyLilliaDev",
+  "type": "module",
+  "main": "lib/index.js",
+  "files": [
+    "lib",
+    "webui",
+    "assets",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "luckylillia-plugin",
+    "dingtalk",
+    "protocol"
+  ],
+  "scripts": {
+    "build": "tsc -p .",
+    "dev": "tsc -p . --watch",
+    "check": "tsc -p . --noEmit",
+    "test": "vitest run",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "@luckylillia-dev/plugin-sdk": "^1.0.1"
+  },
+  "devDependencies": {
+    "@cordisjs/plugin-timer": "^1.1.4",
+    "@luckylillia-dev/plugin-sdk": "npm:@luckylillia/plugin-sdk@^1.0.1",
+    "@satorijs/element": "^3.2.0",
+    "@satorijs/protocol": "^1.7.0",
+    "@types/node": "^24.19.2",
+    "cordis": "4.0.0-rc.11",
+    "schemastery": "^3.18.0",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.11"
+  },
+  "llbot": {
+    "title": "钉钉",
+    "category": "protocol",
+    "icon": "assets/icon.svg",
+    "webui": "webui/index.js",
+    "description": "通过钉钉官方 Stream 长连接接入企业内部机器人，无需公网 IP，支持单聊、群聊 @ 机器人、媒体文件与互动卡片",
+    "service": {
+      "required": [
+        "bots",
+        "http",
+        "webuiServer"
+      ]
+    }
+  },
+  "license": "GPL-2.0",
+  "types": "lib/index.d.ts",
+  "engines": {
+    "node": ">=22.15"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LuckyLilliaDev/lucky-lillia-plugin-dingtalk-protocol.git"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  }
+}
