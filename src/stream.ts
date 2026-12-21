@@ -151,7 +151,11 @@ export async function runStream(
     if (signal.aborted) return
 
     if (!warnedProxy) {
-      const proxy = ctx.http.proxy?.(wsUrl)
+      const proxyRes = { url: '' }
+      try {
+        ctx.emit('http/proxy' as never, new URL(wsUrl.replace(/^ws(s?):/i, 'http$1:')), proxyRes)
+      } catch {}
+      const proxy = proxyRes.url
       if (proxy) {
         warnedProxy = true
         logger.info('检测到已配置代理，钉钉 Stream WebSocket 将直连网关（HTTP 接口仍通过代理）')

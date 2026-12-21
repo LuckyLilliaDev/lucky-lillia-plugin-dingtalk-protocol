@@ -1,8 +1,8 @@
 import { h } from '@luckylillia-dev/plugin-sdk'
 import type {
-  Bot, Context, Feature, Http, HttpFile, NeutralEvent, NeutralResource, SendOptions, Universal,
+  Bot, Context, Feature, Http, NeutralEvent, NeutralResource, SendOptions, Universal,
 } from '@luckylillia-dev/plugin-sdk'
-import type { DingTalkApi } from './api.js'
+import type { DingTalkApi, HttpFile } from './api.js'
 import { decodeBotMessage, decodeCardCallback, type DecodeContext, type EventData } from './decode.js'
 import { MessageEncoder, type EncoderHost } from './encode.js'
 import { channelOf, parseChannel, privateChannel, SessionWebhookCache } from './ids.js'

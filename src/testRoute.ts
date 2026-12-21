@@ -130,7 +130,7 @@ async function handleApiRequest(registry: RouteRegistry, request: Request): Prom
     return Response.json({ success: false, message: '请先填写 Client Secret（AppSecret）' }, { status: 400 })
   }
 
-  const http = primary.ctx.http.extend({ timeout: TEST_TIMEOUT })
+  const http = primary.ctx.std.http.extend({ timeout: TEST_TIMEOUT })
   const api = new DingTalkApi(http, {
     clientId,
     clientSecret,

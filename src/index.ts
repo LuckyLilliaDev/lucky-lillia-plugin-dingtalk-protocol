@@ -11,7 +11,7 @@ export { DingTalkApi, DingTalkBot, DingTalkError, Status, type DingTalkInternal 
 export type * as DingTalk from './types.js'
 
 export const name = 'dingtalk'
-export const inject = ['bots', 'http', 'webuiServer']
+export const inject = ['bots', 'std:http', 'webuiServer']
 
 declare module '@luckylillia-dev/plugin-sdk' {
   interface PlatformInternals {
@@ -49,7 +49,7 @@ export async function apply(ctx: Context, config: Config) {
   const oapiBase = validateHttpUrl(config.oapiBase.trim() || DEFAULT_OAPI_BASE, '旧版 OAPI 地址')
   const robotCode = config.robotCode.trim() || clientId
 
-  const http = ctx.http.extend({ timeout: HTTP_TIMEOUT })
+  const http = ctx.std.http.extend({ timeout: HTTP_TIMEOUT })
   const api = new DingTalkApi(http, { clientId, clientSecret, robotCode, apiBase, oapiBase })
   const sid = `dingtalk:${api.robotCode}`
   const media = config.mediaMaxSize > 0

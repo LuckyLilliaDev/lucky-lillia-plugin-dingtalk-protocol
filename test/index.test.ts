@@ -246,7 +246,7 @@ describe('DingTalkApi OAuth token management & retry', () => {
   })
 
   it('caches access tokens, coalesces concurrent refreshes, and auto-retries expired tokens', async () => {
-    const api = new DingTalkApi(app.ctx.http, {
+    const api = new DingTalkApi(app.ctx.std.http, {
       clientId: CLIENT_ID,
       clientSecret: CLIENT_SECRET,
       apiBase: fake.baseUrl,
@@ -277,7 +277,7 @@ describe('DingTalkApi OAuth token management & retry', () => {
   })
 
   it('recognizes DingTalk auth errors and surfaces DingTalkError cleanly', async () => {
-    const api = new DingTalkApi(app.ctx.http, {
+    const api = new DingTalkApi(app.ctx.std.http, {
       clientId: 'bad-id',
       clientSecret: 'bad-secret',
       apiBase: fake.baseUrl,
@@ -516,7 +516,7 @@ describe('full plugin integration: Stream gateway, Satori events, sending, media
 
     // Verify MediaStore cleanup deletes stale cached files
     const store = new MediaStore(
-      new DingTalkApi(app.ctx.http, { clientId: CLIENT_ID, clientSecret: CLIENT_SECRET, apiBase: fake.baseUrl, oapiBase: fake.baseUrl }),
+      new DingTalkApi(app.ctx.std.http, { clientId: CLIENT_ID, clientSecret: CLIENT_SECRET, apiBase: fake.baseUrl, oapiBase: fake.baseUrl }),
       () => app.ctx.storage.dir('bot', `dingtalk:${ROBOT_CODE}`),
       20,
       () => {},

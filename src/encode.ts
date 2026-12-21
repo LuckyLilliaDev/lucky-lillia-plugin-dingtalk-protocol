@@ -3,7 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { h } from '@luckylillia-dev/plugin-sdk'
 import type { Http, NeutralResource } from '@luckylillia-dev/plugin-sdk'
-import type { DingTalkApi } from './api.js'
+import { fetchHttpFile, type DingTalkApi } from './api.js'
 import { parseChannel, type SessionWebhookCache } from './ids.js'
 import type { SessionWebhookAt, SessionWebhookPayload } from './types.js'
 
@@ -559,7 +559,7 @@ export class MessageEncoder {
       }
     }
     if (/^(https?|data):/i.test(src)) {
-      const file = await this.host.http.file(src)
+      const file = await fetchHttpFile(this.host.http, src)
       return {
         blob: new Blob([file.data], { type: file.type }),
         filename: explicitName || file.filename || fallbackName,

@@ -1,4 +1,31 @@
-import type { Http, HttpFile } from '@luckylillia-dev/plugin-sdk'
+import type { Http } from '@luckylillia-dev/plugin-sdk'
+
+export interface HttpFile {
+  data: ArrayBuffer
+  type: string
+  filename: string
+}
+
+export async function fetchHttpFile(http: Http, url: string, signal?: AbortSignal): Promise<HttpFile> {
+  const response = await http(url, { method: 'GET', signal })
+  if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`.trim())
+  const type = response.headers.get('content-type')?.split(';')[0]?.trim() || 'application/octet-stream'
+  let filename = ''
+  const cd = response.headers.get('content-disposition')
+  if (cd) {
+    const utf8 = /filename\*\s*=\s*UTF-8''([^;\s]+)/i.exec(cd)
+    const plain = /filename\s*=\s*"?([^";\r\n]+)"?/i.exec(cd)
+    filename = utf8 ? decodeURIComponent(utf8[1]) : (plain?.[1]?.trim() ?? '')
+  }
+  if (!filename && !url.startsWith('data:')) {
+    try {
+      const seg = new URL(url).pathname.split('/').pop() ?? ''
+      filename = decodeURIComponent(seg)
+    } catch {}
+  }
+  const data = await response.arrayBuffer()
+  return { data, type, filename }
+}
 import type {
   AccessTokenResponse,
   DownloadFileResponse,
@@ -374,7 +401,7 @@ export class DingTalkApi {
       throw new DingTalkError('/v1.0/robot/messageFiles/download', 400, 'EMPTY_DOWNLOAD_URL', '未返回文件下载地址')
     }
     try {
-      return await this.http.file(info.downloadUrl, { signal })
+      return await fetchHttpFile(this.http, info.downloadUrl, signal)
     } catch (e) {
       throw this.redactError(e)
     }
@@ -433,7 +460,22 @@ export class DingTalkApi {
 
   private async rawFetch(url: string, init: RequestInit): Promise<Response> {
     try {
-      return await this.http.fetch(url, init)
+      const hdrs: Record<string, string> = init.headers instanceof Headers
+        ? Object.fromEntries(init.headers.entries())
+        : { ...(init.headers as Record<string, string> | undefined) }
+      let payload: unknown = init.body
+      if (payload instanceof FormData) {
+        const encoded = new Response(payload)
+        const ct = encoded.headers.get('content-type')
+        if (ct) hdrs['content-type'] = ct
+        payload = await encoded.arrayBuffer()
+      }
+      return await this.http(url, {
+        method: init.method,
+        headers: hdrs,
+        ...(payload !== undefined && payload !== null ? { data: payload } : {}),
+        signal: init.signal ?? undefined,
+      })
     } catch (e) {
       throw this.redactError(e)
     }
